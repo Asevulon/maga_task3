@@ -1,0 +1,6 @@
+/build
+/.vscode
+/data
+/gnuplot_out_script
+/log
+/plot

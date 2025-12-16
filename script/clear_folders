@@ -1,0 +1,15 @@
+#!/bin/bash
+
+set -euo pipefail
+
+source $SCRIPT_DIR/script_basics.sh
+
+clear(){
+    rm -rf $1
+    mkdir $1
+}
+
+clear $PLOT_PATH
+clear $PLOT_DATA_PATH
+clear $LOG_PATH
+clear $PLOT_OUT_SCRIPT_PATH

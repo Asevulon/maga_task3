@@ -1,0 +1,52 @@
+#!/bin/bash
+
+set -euo pipefail
+
+source "$SCRIPT_DIR/script_basics.sh"
+
+BUILD_TYPE="Release"
+if [[ $# -gt 0 ]]; then
+    BUILD_TYPE="$1"
+fi
+
+BUILD_PATH="${PROJECT_DIR}/build"
+BUILD_PATH_TYPED="${BUILD_PATH}/${BUILD_TYPE}"
+PARALLEL=4
+
+LINE="==============================================="
+
+build(){
+    cmake \
+        -S . \
+        -B $BUILD_PATH_TYPED \
+        -DCMAKE_C_COMPILER=gcc-13 \
+        -DCMAKE_CXX_COMPILER=g++-13 \
+        -DCMAKE_BUILD_TYPE=$BUILD_TYPE
+        
+
+    cmake \
+        --build $BUILD_PATH_TYPED \
+        --parallel $PARALLEL
+}
+
+run(){
+    TARGET=$1
+    echo $LINE
+    echo ""
+    $TARGET
+    echo ""
+    echo $LINE
+    echo -e "\nDone\n"
+}
+
+mkdir -p $PLOT_PATH
+mkdir -p $PLOT_DATA_PATH
+mkdir -p $LOG_PATH
+
+if [ "$REDIRECT_LOG" -eq 1 ]; then
+    build &>"${LOG_PATH}/${BUILD_LOG_NAME}"
+    run "${BUILD_PATH_TYPED}/${PROJECT_NAME}" 2>"${LOG_PATH}/${RUN_LOG_NAME}"
+else
+    build
+    run "${BUILD_PATH_TYPED}/${PROJECT_NAME}"
+fi
