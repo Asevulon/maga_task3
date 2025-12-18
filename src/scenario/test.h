@@ -32,7 +32,7 @@ void test_scenario(const Config &conf)
 
     std::string color = (dt < dt_max) ? GREEN : RED;
     std::cout << color << "Задержка: " << parsed.first * 1000 << "мс" << RESET << std::endl;
-    std::cout << "Доверительный интервал: " << dt_max << "мс" << std::endl;
+    std::cout << "Доверительный интервал: " << dt_max * 1000 << "мс" << std::endl;
 
     color = (df < df_max) ? GREEN : RED;
     std::cout << color << "Доплер: " << parsed.second << "Гц" << RESET << std::endl;
@@ -64,7 +64,7 @@ void test_scenario(const Config &conf)
     plot_doppler.lines = {doppler_n_l};
 
     GnuplotMultiParams multiplot;
-    multiplot.name = "Исследование устойчивости алгоритма";
+    multiplot.name = "Определение сдвига и Доплеровского смещения";
     multiplot.plots = {
         plot_b,
         plot_doppler,
@@ -82,7 +82,16 @@ void test_scenario(const Config &conf)
 
     auto f_keys = autokeys(res.front());
     for (auto &f : f_keys)
-        f /= (x_keys.size() - 1) / sp.fs;
+    {
+        f = sp.fs * f / (f_keys.size() - 1);
+        f -= sp.fs / 2.;
+    }
+
+    for (auto &line : res)
+    {
+        auto half = line.size() / 2;
+        std::rotate(line.begin(), line.begin() + half, line.end());
+    }
 
     std::ofstream plot3d("data/data.txt");
     for (size_t i = 0; i < x_keys.size(); ++i)
